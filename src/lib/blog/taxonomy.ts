@@ -38,6 +38,8 @@ export const TAG_LABELS: Record<string, { ja: string; en: string }> = {
   'data-structures': { ja: 'データ構造', en: 'Data structures' },
   complexity: { ja: '計算量', en: 'Complexity' },
   'distributed-systems': { ja: '分散システム', en: 'Distributed systems' },
+  languages: { ja: 'プログラミング言語', en: 'Programming languages' },
+  graphics: { ja: 'グラフィックス', en: 'Graphics' },
 }
 
 export interface BlogPost {
