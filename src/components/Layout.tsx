@@ -8,7 +8,7 @@ function Header() {
   const otherLang: Lang = lang === 'ja' ? 'en' : 'ja'
   const switchHref = localePath(otherLang, stripLocale(pathname))
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+    `whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium sm:px-3 transition-colors ${
       isActive
         ? 'bg-indigo-600 text-white'
         : 'text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -16,12 +16,12 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-        <Link to={to('/')} className="flex items-center gap-2 font-semibold tracking-tight">
-          <img src="/favicon.svg" alt="" className="h-7 w-7" />
-          <span>{t('siteName')}</span>
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-4">
+        <Link to={to('/')} className="flex min-w-0 items-center gap-2 font-semibold tracking-tight">
+          <img src="/favicon.svg" alt="" className="h-7 w-7 shrink-0" />
+          <span className="truncate">{t('siteName')}</span>
         </Link>
-        <nav className="ml-auto flex items-center gap-1">
+        <nav className="ml-auto flex shrink-0 items-center gap-1">
           <NavLink to={to('/learn')} className={navClass}>
             {t('navLearn')}
           </NavLink>
@@ -31,7 +31,7 @@ function Header() {
           <Link
             to={switchHref}
             hrefLang={otherLang}
-            className="ml-2 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="ml-1 whitespace-nowrap rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             {t('switchLang')}
           </Link>
