@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n'
-import { Badge, Container, PageHeader, Panel, Select } from '../../components/ui'
+import { Badge, Panel, Select } from '../../components/ui'
 import { PlaybackControls, useStepper } from '../../components/playback'
 import { SequenceDiagram } from '../../components/SequenceDiagram'
 import { ACTORS, FLOWS, type FlowMode } from './steps'
@@ -172,20 +172,11 @@ function Explanation() {
 }
 
 export default function PasskeyPage() {
-  const { tr } = useI18n()
   return (
-    <Container className="space-y-6 pb-16">
-      <PageHeader
-        eyebrow={tr({ ja: '認証・セキュリティ', en: 'Auth & Security' })}
-        title={tr({ ja: 'パスキー (WebAuthn)', en: 'Passkeys (WebAuthn)' })}
-        lead={tr({
-          ja: '公開鍵暗号でパスワードをなくす仕組みを、シーケンス図と本物の WebAuthn API で確かめます。',
-          en: 'See how public-key cryptography replaces passwords, with a sequence diagram and the real WebAuthn API.',
-        })}
-      />
+    <div className="space-y-6 pb-16">
       <Flow />
       <PasskeyDemo />
       <Explanation />
-    </Container>
+    </div>
   )
 }

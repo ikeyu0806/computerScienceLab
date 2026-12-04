@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useI18n } from '../../i18n'
-import { Button, Container, PageHeader, Panel, Slider } from '../../components/ui'
+import { Button, Panel, Slider } from '../../components/ui'
 import { bytesToHex, diffIndices, pbkdf2Sha256, sha256Concat, sha256Text, toBits } from './hash'
 
 function useSha256(text: string): Uint8Array | null {
@@ -372,21 +372,12 @@ function Explanation() {
 }
 
 export default function HashingPage() {
-  const { tr } = useI18n()
   return (
-    <Container className="space-y-6 pb-16">
-      <PageHeader
-        eyebrow={tr({ ja: '認証・セキュリティ', en: 'Auth & Security' })}
-        title={tr({ ja: 'ハッシュとパスワード保存', en: 'Hashing and Password Storage' })}
-        lead={tr({
-          ja: 'SHA-256 のアバランシェ効果から、ソルト、キーストレッチングまで。WebCrypto で実際に計算しながら学びます。',
-          en: 'From the avalanche effect of SHA-256 to salting and key stretching, computed live with WebCrypto.',
-        })}
-      />
+    <div className="space-y-6 pb-16">
       <Avalanche />
       <SaltDemo />
       <Stretching />
       <Explanation />
-    </Container>
+    </div>
   )
 }

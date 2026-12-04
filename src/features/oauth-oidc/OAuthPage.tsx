@@ -1,5 +1,5 @@
 import { useI18n } from '../../i18n'
-import { Container, PageHeader, Panel } from '../../components/ui'
+import { Panel } from '../../components/ui'
 import { PlaybackControls, useStepper } from '../../components/playback'
 import { SequenceDiagram } from '../../components/SequenceDiagram'
 import { ACTORS, STEPS } from './steps'
@@ -117,21 +117,12 @@ function Explanation() {
 }
 
 export default function OAuthPage() {
-  const { tr } = useI18n()
   return (
-    <Container className="space-y-6 pb-16">
-      <PageHeader
-        eyebrow={tr({ ja: '認証・セキュリティ', en: 'Auth & Security' })}
-        title={tr({ ja: 'OAuth 2.0 / OpenID Connect', en: 'OAuth 2.0 / OpenID Connect' })}
-        lead={tr({
-          ja: '認可コードフロー + PKCE を 1 ステップずつたどり、code_challenge の計算と ID トークンの中身を手元で確かめます。',
-          en: 'Walk the authorization code flow with PKCE step by step, then compute a code_challenge and open up an ID token yourself.',
-        })}
-      />
+    <div className="space-y-6 pb-16">
       <Flow />
       <PkceDemo />
       <JwtDecoder />
       <Explanation />
-    </Container>
+    </div>
   )
 }
