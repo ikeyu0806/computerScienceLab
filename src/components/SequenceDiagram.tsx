@@ -75,8 +75,12 @@ export function SequenceDiagram({
         aria-label="sequence diagram"
       >
         <defs>
+          {/* marker は参照元の currentColor を継承しないので、通常用と強調用を分けて持つ */}
           <marker id="seq-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            <path d="M0,0 L10,5 L0,10 z" className="fill-slate-700 dark:fill-slate-300" />
+          </marker>
+          <marker id="seq-arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f59e0b" />
           </marker>
         </defs>
 
@@ -102,7 +106,7 @@ export function SequenceDiagram({
           const x2 = xOf(m.to)
           const lineY = rowY - 18
           const opacity = visible ? 1 : 0.15
-          const color = active ? '#f59e0b' : 'currentColor'
+          const color = active ? '#f59e0b' : undefined
           const midX = m.self ? x1 + 50 : (x1 + x2) / 2
           return (
             <g
@@ -126,7 +130,7 @@ export function SequenceDiagram({
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={active ? 2.5 : 1.5}
-                  markerEnd="url(#seq-arrow)"
+                  markerEnd={active ? 'url(#seq-arrow-active)' : 'url(#seq-arrow)'}
                 />
               ) : (
                 <line
@@ -137,7 +141,7 @@ export function SequenceDiagram({
                   stroke="currentColor"
                   strokeWidth={active ? 2.5 : 1.5}
                   strokeDasharray={m.dashed ? '6 4' : undefined}
-                  markerEnd="url(#seq-arrow)"
+                  markerEnd={active ? 'url(#seq-arrow-active)' : 'url(#seq-arrow)'}
                 />
               )}
               <text
