@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers の静的アセット配信でデプロイする（`npm run deploy`）
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "computer-science-lab",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // 記事ページは dist/blog/<slug>/index.html を返し、それ以外の未知のパスは SPA の index.html に落とす
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  }
+}
