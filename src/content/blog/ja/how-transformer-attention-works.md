@@ -3,7 +3,7 @@ title: Transformer の Attention とは？論文「Attention Is All You Need」�
 description: Attention は、系列の各位置が他の全位置をどれだけ参照するかを重みで決める仕組み。Transformer 論文の式・構成・計算量を確認し、LLM との関係を整理します。
 category: ai
 tags: [transformer, llm]
-topics: [neural-network]
+topics: [attention, neural-network]
 publishedAt: 2026-12-04
 ---
 

@@ -94,6 +94,17 @@ export const TOPICS: Topic[] = [
     component: lazy(() => import('./neural-network/NeuralNetworkPage')),
   },
   {
+    id: 'attention',
+    category: 'machine-learning',
+    title: { ja: 'Attention のしくみ', en: 'How Attention Works' },
+    summary: {
+      ja: '文の各トークンがどのトークンに注目するかをヒートマップで見ながら、Q・K・V から softmax までの計算を1段ずつ追う。',
+      en: 'See which tokens each token attends to as a heatmap, and step through the computation from Q, K, V to softmax.',
+    },
+    tech: ['svg'],
+    component: lazy(() => import('./attention/AttentionPage')),
+  },
+  {
     id: 'packet-journey',
     category: 'networking',
     title: { ja: 'パケットの旅（3D）', en: 'A Packet’s Journey (3D)' },

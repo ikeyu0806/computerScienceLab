@@ -3,7 +3,7 @@ title: 'How Transformer attention works: reading "Attention Is All You Need"'
 description: Attention lets every position in a sequence weigh every other position through a weighted average. We check the Transformer paper's formula, architecture and cost, and relate them to today's LLMs.
 category: ai
 tags: [transformer, llm]
-topics: [neural-network]
+topics: [attention, neural-network]
 publishedAt: 2026-12-04
 ---
 
