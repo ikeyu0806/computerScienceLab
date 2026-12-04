@@ -5,8 +5,9 @@
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
-    // 記事ページは dist/blog/<slug>/index.html を返し、それ以外の未知のパスは SPA の index.html に落とす
-    "not_found_handling": "single-page-application",
+    // 正規のルートはビルド時に <path>.html として書き出してある（plugins/blog.ts）。
+    // それ以外のパスは 404.html（中身は SPA なので「ページが見つかりません」を描く）をステータス 404 で返す
+    "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   }
 }

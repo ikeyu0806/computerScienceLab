@@ -27,8 +27,8 @@ npm run deploy             # https://computer-science-lab.trace-effect.workers.d
 ```
 
 - `VITE_SITE_URL` は sitemap / RSS / canonical の絶対 URL に使う。未指定なら上の workers.dev の URL。独自ドメインにしたら `VITE_SITE_URL=https://<ドメイン> npm run deploy`
-- 記事ページは `dist/blog/<slug>/index.html` として静的 HTML（タイトル・description・OGP・canonical 付き）も書き出す
-- それ以外の未知のパスは SPA の `index.html` にフォールバックする
+- 正規のルート（トピック・ブログ一覧・カテゴリ・タグ・記事、日英）はビルド時に `dist/<path>.html` として書き出す。記事はタイトル・description・OGP・canonical 付き
+- それ以外のパスは `404.html` をステータス 404 で返す（`not_found_handling: "404-page"`）
 
 ## 記事を書く
 

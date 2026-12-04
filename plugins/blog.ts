@@ -3,7 +3,9 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 import {
   assertPairs,
+  BLOG_CATEGORIES,
   CATEGORY_LABELS,
+  TAG_LABELS,
   parsePost,
   sortByNewest,
   type BlogLang,
@@ -22,7 +24,11 @@ const RESOLVED_VIRTUAL_ID = '\0' + VIRTUAL_ID
  * 3. 検証・描画済みの記事を `virtual:blog-posts` としてクライアントへ渡す
  *    （front matter パーサと markdown-it をブラウザのバンドルに入れない）
  * 4. 記事ごとに `<title>` / description / canonical / OGP を差し替えた HTML を
- *    `blog/<slug>/index.html` に書き出す（JS を実行しないクローラや SNS カード向け）
+ *    `blog/<slug>.html` に書き出す（JS を実行しないクローラや SNS カード向け）
+ * 5. それ以外の正規ルート（トピック・一覧・カテゴリ・タグ）も `<path>.html` として書き出し、
+ *    `404.html` を置く。Cloudflare は存在しないパスに 404.html をステータス 404 で返す
+ *    （`wrangler.jsonc` の `not_found_handling: "404-page"`）。
+ *    **ルートを増やしたら `staticRoutes()` にも足すこと**（足さないと本番で 404 になる）
  */
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -119,6 +125,39 @@ ${items}
 `
 }
 
+/** 記事以外の、存在するページのパス（日本語版。英語版は `/en` を前に付ける） */
+function staticRoutes(topicIds: string[]): string[] {
+  return [
+    '/',
+    '/learn',
+    ...topicIds.map((id) => `/learn/${id}`),
+    '/blog',
+    ...BLOG_CATEGORIES.map((c) => `/blog/category/${c}`),
+    ...Object.keys(TAG_LABELS).map((t) => `/blog/tag/${t}`),
+  ]
+}
+
+const withLang = (lang: BlogLang, p: string) => (lang === 'ja' ? p : p === '/' ? '/en' : `/en${p}`)
+
+/** `/learn/sorting` → `learn/sorting.html`、`/` → `index.html`（auto-trailing-slash で末尾スラッシュなしの URL になる） */
+const htmlFileFor = (p: string) => (p === '/' ? 'index.html' : `${p.slice(1)}.html`)
+
+function pageHtml(template: string, lang: BlogLang, jaPath: string): string {
+  const base = siteUrl()
+  const head = [
+    `<link rel="canonical" href="${base}${withLang(lang, jaPath)}" />`,
+    `<link rel="alternate" hreflang="ja" href="${base}${jaPath}" />`,
+    `<link rel="alternate" hreflang="en" href="${base}${withLang('en', jaPath)}" />`,
+  ].join('\n    ')
+  return template.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`).replace('</head>', `    ${head}\n  </head>`)
+}
+
+function notFoundHtml(template: string): string {
+  return template
+    .replace(/<title>[\s\S]*?<\/title>/, '<title>404 | Computer Science Lab</title>')
+    .replace('</head>', '    <meta name="robots" content="noindex" />\n  </head>')
+}
+
 function postHtml(template: string, post: BlogPost): string {
   const base = siteUrl()
   const url = `${base}${postPath(post)}`
@@ -199,11 +238,18 @@ export function blogPlugin(): Plugin {
       // index.html は Vite が書き出した後に読む（ハッシュ付きの script / css を含んだもの）
       const outDir = options.dir ?? path.join(ROOT, 'dist')
       const template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8')
-      for (const post of loadAllPosts()) {
-        const dir = path.join(outDir, postPath(post).slice(1))
-        fs.mkdirSync(dir, { recursive: true })
-        fs.writeFileSync(path.join(dir, 'index.html'), postHtml(template, post))
+      const write = (file: string, html: string) => {
+        const full = path.join(outDir, file)
+        fs.mkdirSync(path.dirname(full), { recursive: true })
+        fs.writeFileSync(full, html)
       }
+      write('404.html', notFoundHtml(template))
+      for (const route of staticRoutes(readTopicIds())) {
+        for (const lang of ['ja', 'en'] as BlogLang[]) {
+          write(htmlFileFor(withLang(lang, route)), pageHtml(template, lang, route))
+        }
+      }
+      for (const post of loadAllPosts()) write(htmlFileFor(postPath(post)), postHtml(template, post))
     },
   }
 }
