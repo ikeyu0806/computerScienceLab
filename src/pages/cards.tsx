@@ -9,6 +9,7 @@ const CATEGORY_ACCENT: Record<Topic['category'], string> = {
   'machine-learning': 'from-pink-500 to-orange-400',
   networking: 'from-sky-500 to-emerald-400',
   security: 'from-amber-500 to-red-500',
+  graphics: 'from-teal-500 to-cyan-400',
 }
 
 export function TopicCard({ topic }: { topic: Topic }) {

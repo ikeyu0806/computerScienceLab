@@ -7,7 +7,7 @@ import type { Localized } from '../i18n'
  *
  * `id` は URL（`/learn/<id>`）になるので公開後に変えない。
  */
-export type TopicCategory = 'algorithms' | 'machine-learning' | 'networking' | 'security'
+export type TopicCategory = 'algorithms' | 'machine-learning' | 'networking' | 'security' | 'graphics'
 
 export interface Topic {
   id: string
@@ -24,6 +24,7 @@ export const TOPIC_CATEGORIES: Record<TopicCategory, Localized> = {
   'machine-learning': { ja: '機械学習', en: 'Machine Learning' },
   networking: { ja: 'インターネット', en: 'Networking' },
   security: { ja: '認証・セキュリティ', en: 'Auth & Security' },
+  graphics: { ja: '3Dグラフィックス', en: '3D Graphics' },
 }
 
 export const TOPICS: Topic[] = [
@@ -169,6 +170,17 @@ export const TOPICS: Topic[] = [
     },
     tech: ['svg'],
     component: lazy(() => import('./hashing/HashingPage')),
+  },
+  {
+    id: 'threejs-rendering',
+    category: 'graphics',
+    title: { ja: 'three.js と3Dレンダリングのしくみ', en: 'How three.js Renders 3D' },
+    summary: {
+      ja: 'シーン・カメラ・レンダラーの関係、座標変換（モデル→ビュー→投影）、ライトとマテリアルを、パラメータを動かしながら確かめる。',
+      en: 'Explore how scene, camera and renderer fit together, the model→view→projection transforms, and lights and materials by tweaking parameters live.',
+    },
+    tech: ['three.js'],
+    component: lazy(() => import('./threejs-rendering/ThreeRenderingPage')),
   },
 ]
 
