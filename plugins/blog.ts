@@ -30,7 +30,7 @@ const CONTENT_DIR = path.join(ROOT, 'src/content/blog')
 const REGISTRY = path.join(ROOT, 'src/features/registry.ts')
 
 function siteUrl(): string {
-  return (process.env.VITE_SITE_URL ?? 'https://computer-science-lab.pages.dev').replace(/\/$/, '')
+  return (process.env.VITE_SITE_URL ?? 'https://computer-science-lab.trace-effect.workers.dev').replace(/\/$/, '')
 }
 
 function readTopicIds(): string[] {

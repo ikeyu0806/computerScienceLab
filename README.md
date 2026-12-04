@@ -2,6 +2,8 @@
 
 アルゴリズム・機械学習・インターネット・認証の仕組みを、動くビジュアルで学ぶコンピュータサイエンス学習サイト（日本語 / English）。
 
+**公開URL: https://computer-science-lab.trace-effect.workers.dev**（[English](https://computer-science-lab.trace-effect.workers.dev/en/)）
+
 - 可視化ページ: `/learn`（英語は `/en/learn`）
 - ブログ: `/blog`（英語は `/en/blog`）
 
@@ -17,14 +19,14 @@ npm run lint      # oxlint
 
 ## デプロイ（Cloudflare）
 
-Cloudflare Workers の静的アセット配信を使う（`wrangler.jsonc`）。
+Cloudflare Workers の静的アセット配信を使う（`wrangler.jsonc`、無料プランの範囲で動く）。
 
 ```bash
 npx wrangler login         # 初回のみ
-VITE_SITE_URL=https://<本番ドメイン> npm run deploy
+npm run deploy             # https://computer-science-lab.trace-effect.workers.dev に公開
 ```
 
-- `VITE_SITE_URL` は sitemap / RSS / canonical の絶対 URL に使う
+- `VITE_SITE_URL` は sitemap / RSS / canonical の絶対 URL に使う。未指定なら上の workers.dev の URL。独自ドメインにしたら `VITE_SITE_URL=https://<ドメイン> npm run deploy`
 - 記事ページは `dist/blog/<slug>/index.html` として静的 HTML（タイトル・description・OGP・canonical 付き）も書き出す
 - それ以外の未知のパスは SPA の `index.html` にフォールバックする
 
