@@ -34,3 +34,6 @@
 - 可視化は「全ステップを先に計算 → `useStepper` の index で描画」の形にそろえる。アルゴリズム本体は描画から分けて純粋関数にし、テストを書ける形にする
 - 色だけで状態を区別しない（凡例やラベルを添える）。ダークモード（`dark:`）でも読めるようにする
 - `any` / `@ts-ignore` を使わない
+- 可視化ページ（`src/features/<id>/`）に見出し（`PageHeader` / `<h1>`）や `Container` を書かない。パンくず・タイトル・概要・関連記事は `src/pages/TopicPage.tsx` が `registry.ts` から出す
+- three.js のラベルは drei の `<Html>` ではなく `<Text>` / `<Billboard>` を使う（`<Html>` は React 19 で root のアンマウント警告を出す）
+- ブラウザでの確認は Chrome を使う。パスキーは CDP の仮想認証器（`WebAuthn.addVirtualAuthenticator`）で自動テストできる
