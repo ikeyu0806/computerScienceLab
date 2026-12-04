@@ -1,0 +1,106 @@
+---
+title: Rust in the Linux Kernel Is No Longer an Experiment
+description: Rust in the Linux kernel is no longer experimental. The 2025 Maintainers Summit decided it, and Linux 7.0 removed the label. How ownership prevents bugs, how Rust meets C, and what is left.
+category: systems
+tags: [languages]
+publishedAt: 2026-12-04
+---
+
+# Rust in the Linux Kernel Is No Longer an Experiment
+
+**Rust in the Linux kernel is no longer an experiment: the 2025 Kernel Maintainers Summit judged the experiment concluded, and Linux 7.0 removed the "experiment" section from the kernel documentation.** Rust is not replacing C. It is becoming a second language that lives next to it.
+
+This article explains why memory safety matters in a kernel, how Rust's ownership and borrowing catch those bugs at compile time, how Rust and C coexist in the tree, who uses it today, and what is still unfinished. It relies on primary sources, listed at the end.
+
+## What was decided
+
+| When | What | Source |
+| --- | --- | --- |
+| Linux 6.1 | Rust support was merged | [Patch description](https://lkml.iu.edu/hypermail/linux/kernel/2512.1/06411.html) |
+| 2025 Maintainers Summit | The Rust experiment was deemed concluded (LWN reported it as a success) | [LWN 1050174](https://lwn.net/Articles/1050174/) |
+| Dec 12, 2025 (US Eastern) | Miguel Ojeda posted `rust: conclude the Rust experiment` | [LKML](https://lkml.iu.edu/hypermail/linux/kernel/2512.1/06411.html) |
+| Feb 10, 2026 | Linus Torvalds merged the `rust-6.20-7.0` tag (the Linux 7.0 merge window) | [git.kernel.org log](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/log/Documentation/rust/index.rst) |
+
+The patch deletes the 18-line "The Rust experiment" section from `Documentation/rust/index.rst`. Its message argues that the label was already inaccurate: some distributions enable Rust in production, and it ships in "millions of devices via Android". It concludes that "the experiment is done, i.e. Rust is here to stay." In LWN's report, Torvalds said that after nearly five years the time had come.
+
+This is not a claim that everything works everywhere. The patch itself says support is still incomplete for some configurations, architectures and toolchains.
+
+## Why memory safety matters in a kernel
+
+The kernel is written mostly in C, where the programmer tracks every pointer and allocation by hand. The classic failures are:
+
+- **Use-after-free**: touching memory after it was freed
+- **Buffer overflow**: writing past the end of an allocation
+- **Double free**: freeing the same memory twice, corrupting the allocator
+- **Data race**: two threads access the same data without synchronization and at least one writes
+
+In a kernel these become privilege escalation or arbitrary code execution, and there is no lower layer to contain the damage.
+
+For figures, Google's Android team reported in November 2025 ([Rust in Android: move fast and fix things](https://blog.google/security/rust-in-android-move-fast-fix-things/)) that memory-safety vulnerabilities fell below 20% of all Android vulnerabilities for the first time, and that Rust code shows a 1000x reduction in memory-safety vulnerability density compared with Android's C and C++. These are Android-wide numbers, not kernel-only statistics. The same post calls Android's 6.12 kernel its first kernel with Rust enabled and its first production Rust driver.
+
+## How Rust prevents them: ownership and borrowing
+
+Rust's compiler enforces a few rules ([The Rust Book](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)):
+
+1. Each value has one owner.
+2. When the owner goes out of scope, the value is dropped.
+3. At any time you may have either one mutable reference or any number of immutable ones, and references must always be valid ([borrowing chapter](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)).
+
+```rust
+fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1;            // ownership moves from s1 to s2
+    // println!("{s1}");    // compile error: s1 was moved (prevents a double free)
+
+    let mut s = String::from("world");
+    let r1 = &mut s;
+    // let r2 = &mut s;     // compile error: only one mutable borrow at a time
+    r1.push('!');
+    println!("{s2} {s}");
+}
+```
+
+After the move, `s1` is invalid, so the memory is freed exactly once: a double free cannot compile. The one-mutable-reference rule forbids a write overlapping other access, which rules out data races; the Rust Book says Rust prevents them "by refusing to compile code with data races". The "references must be valid" rule is what stops use-after-free. The key point is that these checks happen at build time, not at run time.
+
+## How Rust and C coexist
+
+The kernel sits on a huge body of C. According to the [kernel's General Information page](https://docs.kernel.org/rust/general-information.html), the boundary is built from layers:
+
+| Layer | Role |
+| --- | --- |
+| Bindings | Rust declarations of C functions and types, generated by `bindgen` from C headers (`rust/bindings/`) |
+| Abstractions | Rust code in `rust/kernel/` that wraps the unsafe bindings in an "as-safe-as-possible" API, e.g. turning error codes into `Result` |
+| Leaf modules (drivers) | Use only the abstractions, not the C bindings directly |
+
+The documentation explains that if the abstractions are sound and each `unsafe` block meets its safety contract, users cannot introduce undefined behavior. The idea is to confine `unsafe` to a small number of reviewed abstractions so driver authors can write safe Rust. Humans still have to guarantee that the `unsafe` parts are correct, so review remains essential.
+
+## Who uses it
+
+The [Rust for Linux site](https://rust-for-linux.com/) lists, in mainline: the Android Binder driver, the Nova and Tyr GPU drivers, the null block driver, the DRM Panic QR code generator, and the ASIX and AMCC QT2025 PHY drivers. Out of tree it lists Android ashmem, the Apple AGX GPU driver, an NVMe driver and PuzzleFS. (The page does not use the name Asahi.)
+
+In [LWN's report](https://lwn.net/Articles/1050174/), Ojeda said the amount of Rust code roughly quintupled over the past year, Binder was merged for 6.18, Nova is on its way for NVIDIA GPUs, Android 16 devices on the 6.12 kernel ship a Rust ashmem module, and Debian plans to enable Rust in its kernel for the upcoming "forky" release.
+
+## What remains
+
+- **Architectures**: Arnd Bergmann worried Rust "doesn't work on architectures that nobody uses". Ojeda said x86, Arm, LoongArch, RISC-V and UML are in good shape; s390 was unclear (LWN).
+- **Toolchain**: the [Quick Start](https://docs.kernel.org/rust/quick-start.html) says a full LLVM toolchain is the best-supported setup, and GCC works for some configurations but is experimental. Per LWN, gccrs can now compile the kernel's Rust code, though correct runnable output is still in progress. The patch also calls mixed GCC+LLVM builds and upcoming GCC support experimental.
+- **Rust version**: LWN says raising the minimum from 1.78 to 1.85, matching Debian stable, was proposed. Dave Airlie worried distributors might freeze an old version.
+- **Core dependencies**: Airlie said DRM is about a year from requiring Rust for new drivers, and the core kernel should not depend on Rust for another year or two.
+- **Big-endian**: Greg Kroah-Hartman said some drivers are unlikely to run properly on big-endian systems.
+
+## Summary
+
+- The Rust experiment is over and Linux 7.0 removed the label, but not every configuration is covered.
+- Ownership and borrowing turn many double-free, use-after-free and data-race bugs into compile errors.
+- The C boundary is built from `bindgen` bindings plus abstractions that confine `unsafe`.
+- Open issues: architectures, GCC, minimum Rust version, and training developers.
+
+## References
+
+- [[PATCH] rust: conclude the Rust experiment (LKML)](https://lkml.iu.edu/hypermail/linux/kernel/2512.1/06411.html)
+- [LWN: The state of the kernel Rust experiment](https://lwn.net/Articles/1050174/) and [LWN: the patch](https://lwn.net/Articles/1050308/)
+- [Documentation/rust (docs.kernel.org)](https://docs.kernel.org/rust/index.html), [General Information](https://docs.kernel.org/rust/general-information.html), [Quick Start](https://docs.kernel.org/rust/quick-start.html)
+- [Rust for Linux](https://rust-for-linux.com/)
+- [git.kernel.org: log of Documentation/rust/index.rst](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/log/Documentation/rust/index.rst)
+- [Google: Rust in Android: move fast and fix things](https://blog.google/security/rust-in-android-move-fast-fix-things/)
+- [The Rust Programming Language: ownership, references and borrowing](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)
