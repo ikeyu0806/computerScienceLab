@@ -50,7 +50,7 @@ export function Panel({
 
 /** 解説文。Tailwind Typography で読みやすくする */
 export function Prose({ children }: { children: ReactNode }) {
-  return <div className="prose prose-slate max-w-none dark:prose-invert">{children}</div>
+  return <div className="prose prose-slate max-w-none dark:prose-invert prose-code:before:content-none prose-code:after:content-none">{children}</div>
 }
 
 export function Badge({ children }: { children: ReactNode }) {
