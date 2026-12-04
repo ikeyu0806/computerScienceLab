@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# Computer Science Lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+アルゴリズム・機械学習・インターネット・認証の仕組みを、動くビジュアルで学ぶコンピュータサイエンス学習サイト（日本語 / English）。
 
-Currently, two official plugins are available:
+- 可視化ページ: `/learn`（英語は `/en/learn`）
+- ブログ: `/blog`（英語は `/en/blog`）
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 開発
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # 型チェック + ビルド + ブログ記事の検証
+npm run test      # vitest
+npm run lint      # oxlint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## デプロイ（Cloudflare）
+
+Cloudflare Workers の静的アセット配信を使う（`wrangler.jsonc`）。
+
+```bash
+npx wrangler login         # 初回のみ
+VITE_SITE_URL=https://<本番ドメイン> npm run deploy
+```
+
+- `VITE_SITE_URL` は sitemap / RSS / canonical の絶対 URL に使う
+- 記事ページは `dist/blog/<slug>/index.html` として静的 HTML（タイトル・description・OGP・canonical 付き）も書き出す
+- それ以外の未知のパスは SPA の `index.html` にフォールバックする
+
+## 記事を書く
+
+`src/content/blog/ja/<slug>.md` と `src/content/blog/en/<slug>.md` を対で置く。書式は `.claude/skills/blog-write/SKILL.md`。
+
+## 開発の進め方（Claude Code）
+
+`CLAUDE.md` と `.claude/skills/lead-and-delegate/SKILL.md` を参照。上位モデルが設計・レビュー、Sonnet が実装、作業単位ごとに commit する。
