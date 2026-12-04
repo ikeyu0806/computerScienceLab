@@ -127,6 +127,17 @@ export const TOPICS: Topic[] = [
     component: lazy(() => import('./web-request/WebRequestPage')),
   },
   {
+    id: 'hol-blocking',
+    category: 'networking',
+    title: { ja: 'HOLブロッキング：HTTP/2 と HTTP/3', en: 'Head-of-Line Blocking: HTTP/2 vs HTTP/3' },
+    summary: {
+      ja: 'パケットを1つ落としたとき、TCP 上の HTTP/2 では全ストリームが止まり、QUIC 上の HTTP/3 では1本だけが待つ様子を並べて比べる。',
+      en: 'Drop a packet and compare: HTTP/2 over TCP stalls every stream, while HTTP/3 over QUIC only delays the stream that lost data.',
+    },
+    tech: ['svg'],
+    component: lazy(() => import('./hol-blocking/HolBlockingPage')),
+  },
+  {
     id: 'passkey',
     category: 'security',
     title: { ja: 'パスキー（WebAuthn）', en: 'Passkeys (WebAuthn)' },

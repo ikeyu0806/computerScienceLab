@@ -3,7 +3,7 @@ title: HTTP/3 と QUIC とは？TCP+TLS との違いとヘッドオブライン�
 description: HTTP/3 は UDP 上の QUIC で動く HTTP。ストリームが独立しているため、1つのパケット損失が他のリクエストを止めない。RFC 9000・9114 をもとに HTTP/2 との違いを整理します。
 category: networking
 tags: [http, tls]
-topics: [web-request, packet-journey]
+topics: [hol-blocking, web-request, packet-journey]
 publishedAt: 2026-12-04
 ---
 

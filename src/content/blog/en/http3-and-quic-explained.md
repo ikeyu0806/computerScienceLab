@@ -3,7 +3,7 @@ title: 'HTTP/3 and QUIC explained: how they differ from TCP+TLS'
 description: HTTP/3 runs over QUIC on UDP. Its streams are independent, so one lost packet no longer stalls other requests. We compare it with HTTP/2 using RFC 9000 and RFC 9114.
 category: networking
 tags: [http, tls]
-topics: [web-request, packet-journey]
+topics: [hol-blocking, web-request, packet-journey]
 publishedAt: 2026-12-04
 ---
 
