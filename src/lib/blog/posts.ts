@@ -1,33 +1,20 @@
-import { TOPICS } from '../../features/registry'
-import { assertPairs, parsePost, parsePostPath, sortByNewest, type BlogLang, type BlogPost } from './schema'
+import posts from 'virtual:blog-posts'
+import type { BlogLang, RenderedPost } from './taxonomy'
 
-const files = import.meta.glob('/src/content/blog/*/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>
-
-const topicIds = TOPICS.map((t) => t.id)
-
-const ALL_POSTS: BlogPost[] = Object.entries(files).flatMap(([path, raw]) => {
-  const meta = parsePostPath(path)
-  if (!meta) return []
-  return [parsePost(raw, meta.slug, meta.lang, topicIds)]
-})
-assertPairs(ALL_POSTS)
-
-const SORTED = sortByNewest(ALL_POSTS)
-
-export function getPosts(lang: BlogLang): BlogPost[] {
-  return SORTED.filter((p) => p.lang === lang)
+/**
+ * 記事一覧。検証と Markdown → HTML の変換はビルド時に `plugins/blog.ts` が済ませ、
+ * 新しい順に並べた結果を `virtual:blog-posts` として渡してくる。
+ */
+export function getPosts(lang: BlogLang): RenderedPost[] {
+  return posts.filter((p) => p.lang === lang)
 }
 
-export function getPost(lang: BlogLang, slug: string): BlogPost | undefined {
-  return SORTED.find((p) => p.lang === lang && p.slug === slug)
+export function getPost(lang: BlogLang, slug: string): RenderedPost | undefined {
+  return posts.find((p) => p.lang === lang && p.slug === slug)
 }
 
 /** 同じタグ・カテゴリ・トピックが多い順に関連記事を返す */
-export function getRelatedPosts(post: BlogPost, limit = 3): BlogPost[] {
+export function getRelatedPosts(post: RenderedPost, limit = 3): RenderedPost[] {
   return getPosts(post.lang)
     .filter((p) => p.slug !== post.slug)
     .map((p) => {
@@ -44,6 +31,6 @@ export function getRelatedPosts(post: BlogPost, limit = 3): BlogPost[] {
 }
 
 /** 可視化ページから、そのトピックを扱う記事を引く */
-export function getPostsForTopic(lang: BlogLang, topicId: string): BlogPost[] {
+export function getPostsForTopic(lang: BlogLang, topicId: string): RenderedPost[] {
   return getPosts(lang).filter((p) => p.topics.includes(topicId))
 }

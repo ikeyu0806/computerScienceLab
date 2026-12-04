@@ -1,9 +1,8 @@
-import { useMemo } from 'react'
-import { Link, useParams } from 'react-router'
+import type { MouseEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useI18n } from '../i18n'
 import { getPost, getRelatedPosts } from '../lib/blog/posts'
-import { renderMarkdown } from '../lib/blog/markdown'
-import { CATEGORY_LABELS, TAG_LABELS } from '../lib/blog/schema'
+import { CATEGORY_LABELS, TAG_LABELS } from '../lib/blog/taxonomy'
 import { findTopic } from '../features/registry'
 import { Badge, Container } from '../components/ui'
 import { useDocumentMeta } from '../lib/useDocumentTitle'
@@ -13,10 +12,20 @@ import { formatDate, PostCard, TopicCard } from './cards'
 export function BlogPostPage() {
   const { slug = '' } = useParams()
   const { t, to, lang } = useI18n()
+  const navigate = useNavigate()
   const post = getPost(lang, slug)
-  const rendered = useMemo(() => (post ? renderMarkdown(post.body) : null), [post])
   useDocumentMeta(post?.title ?? '', post?.description)
-  if (!post || !rendered) return <NotFoundPage />
+  if (!post) return <NotFoundPage />
+
+  // 本文中のサイト内リンク（/learn/... など）はページ再読み込みせずに遷移する
+  const onBodyClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    const anchor = (e.target as HTMLElement).closest('a')
+    const href = anchor?.getAttribute('href')
+    if (!href || !href.startsWith('/') || href.startsWith('//')) return
+    e.preventDefault()
+    navigate(href)
+  }
 
   const related = getRelatedPosts(post)
   const topics = post.topics.map(findTopic).filter((x) => x !== undefined)
@@ -54,15 +63,16 @@ export function BlogPostPage() {
           </header>
           <div
             className="prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-indigo-600 dark:prose-a:text-indigo-400 prose-table:text-sm"
-            dangerouslySetInnerHTML={{ __html: rendered.html }}
+            onClick={onBodyClick}
+            dangerouslySetInnerHTML={{ __html: post.html }}
           />
         </article>
-        {rendered.toc.length >= 3 && (
+        {post.toc.length >= 3 && (
           <aside className="hidden lg:block">
             <div className="sticky top-20 py-8">
               <p className="mb-2 text-sm font-semibold">{t('toc')}</p>
               <ol className="space-y-1.5 border-l border-slate-200 text-sm dark:border-slate-800">
-                {rendered.toc.map((item) => (
+                {post.toc.map((item) => (
                   <li key={item.id}>
                     <a href={`#${item.id}`} className="-ml-px block border-l border-transparent pl-3 text-slate-600 hover:border-indigo-500 hover:text-indigo-600 dark:text-slate-400">
                       {item.text}

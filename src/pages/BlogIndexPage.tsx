@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { useI18n } from '../i18n'
 import { getPosts } from '../lib/blog/posts'
-import { BLOG_CATEGORIES, CATEGORY_LABELS, TAG_LABELS, type BlogCategory } from '../lib/blog/schema'
+import { BLOG_CATEGORIES, CATEGORY_LABELS, TAG_LABELS, type BlogCategory } from '../lib/blog/taxonomy'
 import { Container, PageHeader } from '../components/ui'
 import { useDocumentMeta } from '../lib/useDocumentTitle'
 import { NotFoundPage } from './NotFoundPage'

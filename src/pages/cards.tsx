@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useI18n } from '../i18n'
 import { TOPIC_CATEGORIES, type Topic } from '../features/registry'
-import { CATEGORY_LABELS, TAG_LABELS, type BlogPost } from '../lib/blog/schema'
+import { CATEGORY_LABELS, TAG_LABELS, type RenderedPost } from '../lib/blog/taxonomy'
 import { Badge } from '../components/ui'
 
 const CATEGORY_ACCENT: Record<Topic['category'], string> = {
@@ -42,7 +42,7 @@ export function formatDate(date: string, lang: 'ja' | 'en'): string {
   return d.toLocaleDateString(lang === 'ja' ? 'ja-JP' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
-export function PostCard({ post }: { post: BlogPost }) {
+export function PostCard({ post }: { post: RenderedPost }) {
   const { lang, to } = useI18n()
   return (
     <article className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900">

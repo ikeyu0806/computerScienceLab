@@ -18,7 +18,7 @@ description: Computer Science Lab のブログ記事（日英）を書く・リ�
 title: パスキーとは？パスワードと何が違うのか、仕組みから解説   # 40字程度まで。本文先頭の # 見出しと同じ文言
 description: 先頭60字で定義か結論を言い切る。200字以内         # 必須
 category: security        # algorithms / ai / networking / security / systems / web のいずれか
-tags: [passkey, webauthn] # 最大5件。src/lib/blog/schema.ts の TAG_LABELS にある語だけ
+tags: [passkey, webauthn] # 最大5件。src/lib/blog/taxonomy.ts の TAG_LABELS にある語だけ
 topics: [passkey]         # 関連する可視化ページの id（src/features/registry.ts）。任意
 publishedAt: 2026-12-04   # 必須
 updatedAt: 2026-12-10     # 任意。リライトしたら更新

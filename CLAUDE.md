@@ -24,7 +24,7 @@
 | `src/components/` | 共通部品。`ui.tsx`（Panel / Button / Slider など）、`playback.tsx`（`useStepper` と再生コントロール）、`SequenceDiagram.tsx`（プロトコルのシーケンス図） |
 | `src/i18n/` | 日英対応。共通文言は `dictionary.ts`、ページ固有の文言は `tr({ ja, en })` でその場に書く |
 | `src/content/blog/{ja,en}/<slug>.md` | ブログ記事の正本。**日英を必ず対で置く** |
-| `src/lib/blog/` | 記事の検証（`schema.ts`）、読み込み（`posts.ts`）、Markdown 描画（`markdown.ts`） |
+| `src/lib/blog/` | カテゴリ・タグ定義（`taxonomy.ts`）、ビルド時の検証（`schema.ts`）と Markdown 描画（`markdown.ts`）、ブラウザ側の読み込み（`posts.ts`、`virtual:blog-posts` から） |
 | `plugins/blog.ts` | ビルド時の記事検証、sitemap / RSS / robots.txt、記事ごとの静的 HTML（OGP・canonical 付き）の書き出し |
 
 ## 規約

@@ -8,18 +8,24 @@ import {
   sortByNewest,
   type BlogLang,
   type BlogPost,
-} from '../src/lib/blog/schema'
+} from '../src/lib/blog/schema.ts'
+import { renderMarkdown } from '../src/lib/blog/markdown.ts'
+
+const VIRTUAL_ID = 'virtual:blog-posts'
+const RESOLVED_VIRTUAL_ID = '\0' + VIRTUAL_ID
 
 /**
  * ブログのビルド時処理。
  *
  * 1. 全記事の front matter を検証する（壊れていればビルド・開発サーバーを落とす）
  * 2. `sitemap.xml` / `robots.txt` / `blog/feed.xml` / `en/blog/feed.xml` を書き出す
- * 3. 記事ごとに `<title>` / description / canonical / OGP を差し替えた HTML を
+ * 3. 検証・描画済みの記事を `virtual:blog-posts` としてクライアントへ渡す
+ *    （front matter パーサと markdown-it をブラウザのバンドルに入れない）
+ * 4. 記事ごとに `<title>` / description / canonical / OGP を差し替えた HTML を
  *    `blog/<slug>/index.html` に書き出す（JS を実行しないクローラや SNS カード向け）
  */
 
-const ROOT = path.resolve(__dirname, '..')
+const ROOT = path.resolve(import.meta.dirname, '..')
 const CONTENT_DIR = path.join(ROOT, 'src/content/blog')
 const REGISTRY = path.join(ROOT, 'src/features/registry.ts')
 
@@ -148,6 +154,14 @@ function postHtml(template: string, post: BlogPost): string {
 export function blogPlugin(): Plugin {
   return {
     name: 'csl-blog',
+    resolveId(id) {
+      if (id === VIRTUAL_ID) return RESOLVED_VIRTUAL_ID
+    },
+    load(id) {
+      if (id !== RESOLVED_VIRTUAL_ID) return
+      const rendered = loadAllPosts().map(({ body, ...meta }) => ({ ...meta, ...renderMarkdown(body) }))
+      return `export default ${JSON.stringify(rendered)}`
+    },
     buildStart() {
       // 検証だけ先に走らせ、壊れた記事があればここで落とす
       loadAllPosts()
@@ -156,16 +170,21 @@ export function blogPlugin(): Plugin {
     configureServer(server) {
       // Markdown を保存したら検証し直し、全体リロードする
       server.watcher.add(CONTENT_DIR)
-      server.watcher.on('change', (file) => {
+      const onChange = (file: string) => {
         if (file.startsWith(CONTENT_DIR) && file.endsWith('.md')) {
           try {
             loadAllPosts()
           } catch (e) {
             server.config.logger.error(String(e instanceof Error ? e.message : e))
           }
+          const mod = server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_ID)
+          if (mod) server.moduleGraph.invalidateModule(mod)
           server.ws.send({ type: 'full-reload' })
         }
-      })
+      }
+      server.watcher.on('change', onChange)
+      server.watcher.on('add', onChange)
+      server.watcher.on('unlink', onChange)
     },
     generateBundle() {
       const posts = loadAllPosts()
